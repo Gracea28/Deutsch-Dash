@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Deutsch Dash</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Unbounded:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="backdrop"></div>
+    <div class="noise"></div>
+
+    <div class="page">
+      <header class="site-header">
+        <div class="brand">
+          <span class="logo">Deutsch Dash</span>
+          <span class="tagline">Micro-lessons that level up.</span>
+        </div>
+        <div class="scoreboard">
+          <div>
+            <span class="label">Points</span>
+            <span id="points" class="value">0</span>
+          </div>
+          <div>
+            <span class="label">Streak</span>
+            <span id="streak" class="value">0</span>
+          </div>
+          <div>
+            <span class="label">Accuracy</span>
+            <span id="accuracy" class="value">0%</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="hero">
+          <p class="eyebrow">German <-> English trainer</p>
+          <h1>Translate the phrase. Start easy. Climb fast.</h1>
+          <p class="lede">
+            Each card asks for a translation in the opposite language. Nail four in a
+            row to unlock harder phrases. Miss it and you will get the correction
+            right away.
+          </p>
+          <div class="hero-actions">
+            <button id="newRound">New round</button>
+            <div class="hero-meta">
+              <span>32 phrases</span>
+              <span>4 levels</span>
+              <span>Auto mix</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="game">
+          <div class="game-header">
+            <div class="badges">
+              <span id="levelBadge" class="badge">Level 1</span>
+              <span id="directionBadge" class="badge outline">DE -> EN</span>
+            </div>
+            <div class="progress">
+              <div class="progress-track">
+                <div id="progressFill" class="progress-fill"></div>
+              </div>
+              <span id="progressText">0/4 to level up</span>
+            </div>
+          </div>
+
+          <div class="prompt">
+            <span id="fromLabel" class="prompt-label">German</span>
+            <h2 id="phraseText">Hallo</h2>
+          </div>
+
+          <div class="answer-block">
+            <label id="toLabel" for="answer">English translation</label>
+            <input
+              id="answer"
+              type="text"
+              placeholder="Type your answer here"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="actions">
+            <button id="checkBtn">Check</button>
+            <button id="hintBtn" class="ghost">Hint</button>
+            <button id="skipBtn" class="ghost">Skip</button>
+          </div>
+
+          <div id="feedback" class="feedback" aria-live="polite"></div>
+        </section>
+
+        <aside class="side">
+          <div class="control-card">
+            <h3>Controls</h3>
+            <label for="mode">Direction</label>
+            <select id="mode">
+              <option value="auto">Auto mix</option>
+              <option value="de-en">German -> English</option>
+              <option value="en-de">English -> German</option>
+            </select>
+            <button id="resetBtn" class="ghost">Reset score</button>
+          </div>
+
+          <div class="level-card">
+            <h3>Level ladder</h3>
+            <ul>
+              <li><span>1</span> Basics and greetings</li>
+              <li><span>2</span> Polite phrases</li>
+              <li><span>3</span> Travel and daily plans</li>
+              <li><span>4</span> Nuance and timing</li>
+            </ul>
+          </div>
+
+          <div class="tips-card">
+            <h3>Quick tips</h3>
+            <p>
+              Umlauts are accepted as ae/oe/ue, and ss works for the German sharp s.
+              Punctuation does not matter.
+            </p>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <script>
+      const deck = [
+        { level: 1, de: "Hallo", en: "Hello" },
+        { level: 1, de: "Tschuess", en: "Bye", enAlt: ["Goodbye", "Bye bye"] },
+        { level: 1, de: "Danke", en: "Thanks", enAlt: ["Thank you"] },
+        { level: 1, de: "Bitte", en: "Please", enAlt: ["You are welcome", "You're welcome"] },
+        { level: 1, de: "Ja", en: "Yes" },
+        { level: 1, de: "Nein", en: "No" },
+        { level: 1, de: "Wasser", en: "Water" },
+        { level: 1, de: "Brot", en: "Bread" },
+        { level: 2, de: "Guten Morgen", en: "Good morning" },
+        { level: 2, de: "Gute Nacht", en: "Good night" },
+        { level: 2, de: "Wie geht's?", en: "How are you" },
+        { level: 2, de: "Ich heisse...", en: "My name is" },
+        { level: 2, de: "Wo ist der Bahnhof?", en: "Where is the train station" },
+        { level: 2, de: "Ich moechte...", en: "I would like" },
+        { level: 2, de: "Entschuldigung", en: "Sorry", enAlt: ["Excuse me"] },
+        { level: 2, de: "Hilfe!", en: "Help" },
+        { level: 3, de: "Koenntest du das wiederholen?", en: "Could you repeat that" },
+        { level: 3, de: "Ich habe keine Ahnung.", en: "I have no idea" },
+        { level: 3, de: "Das klingt gut.", en: "That sounds good" },
+        { level: 3, de: "Wie viel kostet das?", en: "How much does this cost" },
+        { level: 3, de: "Ich brauche eine Pause.", en: "I need a break" },
+        { level: 3, de: "Ich bin muede.", en: "I'm tired", enAlt: ["I am tired"] },
+        { level: 3, de: "Ich suche den Bahnhof.", en: "I'm looking for the train station", enAlt: ["I am looking for the train station"] },
+        { level: 3, de: "Darf ich mit Karte zahlen?", en: "Can I pay by card" },
+        { level: 4, de: "Der Zug hat Verspaetung.", en: "The train is delayed" },
+        { level: 4, de: "Ich habe mich verirrt.", en: "I got lost", enAlt: ["I am lost"] },
+        { level: 4, de: "Koennen wir spaeter sprechen?", en: "Can we talk later" },
+        { level: 4, de: "Es ist mir egal.", en: "I don't care", enAlt: ["I do not care"] },
+        { level: 4, de: "Ich freue mich darauf.", en: "I'm looking forward to it", enAlt: ["I am looking forward to it"] },
+        { level: 4, de: "Lass uns losgehen.", en: "Let's get going", enAlt: ["Lets get going"] },
+        { level: 4, de: "Ich bin seit einer Woche hier.", en: "I've been here for a week", enAlt: ["I have been here for a week"] },
+        { level: 4, de: "Wir treffen uns um halb sieben.", en: "We meet at six thirty", enAlt: ["We meet at 6:30", "We meet at half past six"] }
+      ];
+
+      const answerInput = document.getElementById("answer");
+      const phraseText = document.getElementById("phraseText");
+      const fromLabel = document.getElementById("fromLabel");
+      const toLabel = document.getElementById("toLabel");
+      const feedback = document.getElementById("feedback");
+      const pointsEl = document.getElementById("points");
+      const streakEl = document.getElementById("streak");
+      const accuracyEl = document.getElementById("accuracy");
+      const levelBadge = document.getElementById("levelBadge");
+      const directionBadge = document.getElementById("directionBadge");
+      const progressFill = document.getElementById("progressFill");
+      const progressText = document.getElementById("progressText");
+      const modeSelect = document.getElementById("mode");
+
+      const checkBtn = document.getElementById("checkBtn");
+      const hintBtn = document.getElementById("hintBtn");
+      const skipBtn = document.getElementById("skipBtn");
+      const newRound = document.getElementById("newRound");
+      const resetBtn = document.getElementById("resetBtn");
+
+      const maxLevel = Math.max(...deck.map((item) => item.level));
+      const toLevelUp = 4;
+
+      let currentLevel = 1;
+      let correctInLevel = 0;
+      let points = 0;
+      let streak = 0;
+      let totalAttempts = 0;
+      let totalCorrect = 0;
+      let currentCard = null;
+      let currentDirection = "de-en";
+      let hintUsed = false;
+      let nextTimer = null;
+      let isLocked = false;
+
+      const normalize = (text) => {
+        if (!text) return "";
+        return text
+          .toLowerCase()
+          .replace(/[\u2019']/g, "")
+          .replace(/[?.!,]/g, "")
+          .replace(/\s+/g, " ")
+          .replace(/ä/g, "ae")
+          .replace(/ö/g, "oe")
+          .replace(/ü/g, "ue")
+          .replace(/ß/g, "ss")
+          .trim();
+      };
+
+      const getPool = () => deck.filter((item) => item.level <= currentLevel);
+
+      const pickCard = () => {
+        if (nextTimer) clearTimeout(nextTimer);
+        const pool = getPool();
+        const next = pool[Math.floor(Math.random() * pool.length)];
+        currentCard = next;
+        hintUsed = false;
+        isLocked = false;
+
+        const mode = modeSelect.value;
+        if (mode === "auto") {
+          currentDirection = currentDirection === "de-en" ? "en-de" : "de-en";
+        } else {
+          currentDirection = mode;
+        }
+
+        updatePrompt();
+      };
+
+      const updatePrompt = () => {
+        const isGermanToEnglish = currentDirection === "de-en";
+        const fromText = isGermanToEnglish ? "German" : "English";
+        const toText = isGermanToEnglish ? "English translation" : "German translation";
+        const phrase = isGermanToEnglish ? currentCard.de : currentCard.en;
+
+        fromLabel.textContent = fromText;
+        toLabel.textContent = toText;
+        phraseText.textContent = phrase;
+        answerInput.value = "";
+        answerInput.focus();
+
+        directionBadge.textContent = isGermanToEnglish ? "DE -> EN" : "EN -> DE";
+        levelBadge.textContent = `Level ${currentLevel}`;
+        updateProgress();
+        feedback.textContent = "";
+        feedback.className = "feedback";
+      };
+
+      const updateProgress = () => {
+        const ratio = Math.min(correctInLevel / toLevelUp, 1);
+        progressFill.style.width = `${ratio * 100}%`;
+        progressText.textContent = `${correctInLevel}/${toLevelUp} to level up`;
+      };
+
+      const updateScoreboard = () => {
+        pointsEl.textContent = points;
+        streakEl.textContent = streak;
+        const accuracy = totalAttempts === 0 ? 0 : Math.round((totalCorrect / totalAttempts) * 100);
+        accuracyEl.textContent = `${accuracy}%`;
+      };
+
+      const queueNext = (delay) => {
+        if (nextTimer) clearTimeout(nextTimer);
+        nextTimer = setTimeout(() => {
+          pickCard();
+        }, delay);
+      };
+
+      const showFeedback = (message, type) => {
+        feedback.textContent = message;
+        feedback.className = `feedback ${type}`;
+      };
+
+      const getAnswers = () => {
+        const answers = [];
+        if (currentDirection === "de-en") {
+          answers.push(currentCard.en);
+          if (currentCard.enAlt) answers.push(...currentCard.enAlt);
+        } else {
+          answers.push(currentCard.de);
+          if (currentCard.deAlt) answers.push(...currentCard.deAlt);
+        }
+        return answers;
+      };
+
+      const checkAnswer = () => {
+        if (isLocked) return;
+        const guess = normalize(answerInput.value);
+        if (!guess) {
+          showFeedback("Type an answer first.", "warn");
+          return;
+        }
+
+        const answers = getAnswers().map((item) => normalize(item));
+        const isCorrect = answers.includes(guess);
+
+        isLocked = true;
+        totalAttempts += 1;
+
+        if (isCorrect) {
+          totalCorrect += 1;
+          streak += 1;
+          const bonus = Math.min(streak, 5);
+          points += 10 + bonus - (hintUsed ? 2 : 0);
+          correctInLevel += 1;
+          showFeedback("Correct! Nice work.", "success");
+
+          if (correctInLevel >= toLevelUp && currentLevel < maxLevel) {
+            currentLevel += 1;
+            correctInLevel = 0;
+            showFeedback("Level up! Harder phrases unlocked.", "success");
+          }
+
+          queueNext(1000);
+        } else {
+          streak = 0;
+          points = Math.max(0, points - 2);
+          const answerText = getAnswers()[0];
+          showFeedback(`Not quite. Answer: ${answerText}`, "error");
+          queueNext(1400);
+        }
+
+        updateScoreboard();
+        updateProgress();
+      };
+
+      const giveHint = () => {
+        if (hintUsed) {
+          showFeedback("Hint already used for this card.", "warn");
+          return;
+        }
+        hintUsed = true;
+        const answer = getAnswers()[0];
+        const masked = answer
+          .split(" ")
+          .map((word) => word.slice(0, 1) + "*".repeat(Math.max(word.length - 1, 0)))
+          .join(" ");
+        showFeedback(`Hint: ${masked}`, "hint");
+      };
+
+      const skipCard = () => {
+        if (isLocked) return;
+        streak = 0;
+        points = Math.max(0, points - 1);
+        const answerText = getAnswers()[0];
+        showFeedback(`Skipped. Answer: ${answerText}`, "warn");
+        updateScoreboard();
+        queueNext(1200);
+      };
+
+      const resetGame = () => {
+        currentLevel = 1;
+        correctInLevel = 0;
+        points = 0;
+        streak = 0;
+        totalAttempts = 0;
+        totalCorrect = 0;
+        currentDirection = "de-en";
+        if (nextTimer) clearTimeout(nextTimer);
+        updateScoreboard();
+        pickCard();
+      };
+
+      checkBtn.addEventListener("click", () => {
+        checkAnswer();
+      });
+
+      answerInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          checkAnswer();
+        }
+      });
+
+      hintBtn.addEventListener("click", giveHint);
+      skipBtn.addEventListener("click", skipCard);
+      newRound.addEventListener("click", pickCard);
+      resetBtn.addEventListener("click", resetGame);
+
+      modeSelect.addEventListener("change", () => {
+        pickCard();
+      });
+
+      pickCard();
+      updateScoreboard();
+    </script>
+  </body>
+</html>
